@@ -72,10 +72,11 @@ homebrew_casks:
     license: MIT
     url:
       template: https://github.com/schovi/git-treehouse/releases/download/{{ .Tag }}/{{ .ArtifactName }}
-    hooks:
-      post:
-        install: |
-          if OS.mac?
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/git-treehouse"]
-            system_command "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "#{staged_path}/gth"]
-          end
+    # GoReleaser hooks only emit the deprecated `postflight` block. Relative paths
+    # resolve against staged_path, which avoids `{{ }}` tokens GoReleaser would template.
+    custom_block: |
+      postflight_steps do
+        on_macos do
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "git-treehouse", "gth"], chdir: "."
+        end
+      end
